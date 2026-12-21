@@ -1,0 +1,9 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Pipeline (fast)", "type": "debugpy", "request": "launch", "module": "src.pipeline", "args": ["--fast"], "console": "integratedTerminal", "cwd": "${workspaceFolder}" },
+    { "name": "Pipeline (full)", "type": "debugpy", "request": "launch", "module": "src.pipeline", "console": "integratedTerminal", "cwd": "${workspaceFolder}" },
+    { "name": "API (uvicorn)", "type": "debugpy", "request": "launch", "module": "uvicorn", "args": ["api.main:app", "--reload"], "cwd": "${workspaceFolder}" },
+    { "name": "Dashboard (streamlit)", "type": "debugpy", "request": "launch", "module": "streamlit", "args": ["run", "frontend/dashboard.py"], "cwd": "${workspaceFolder}" }
+  ]
+}

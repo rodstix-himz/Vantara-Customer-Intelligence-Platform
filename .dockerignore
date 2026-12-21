@@ -1,0 +1,9 @@
+.venv
+__pycache__
+.git
+data/interim
+data/processed
+data/*.db
+models_artifacts/*
+!models_artifacts/.gitkeep
+notebooks/.ipynb_checkpoints

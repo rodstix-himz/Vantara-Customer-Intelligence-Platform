@@ -1,0 +1,50 @@
+# One command:  docker-compose up --build      (or: docker compose up --build)
+#   1. db        PostgreSQL
+#   2. pipeline  trains everything once and writes artifacts + predictions to the DB, then exits
+#   3. api       FastAPI  -> http://localhost:8000/docs
+#   4. dashboard Streamlit -> http://localhost:8501
+# Put online_retail_II.xlsx into ./data/raw to train on the real dataset (otherwise it tries to download it, then falls back to synthetic data).
+x-env: &env
+  DATABASE_URL: postgresql+psycopg2://vantara:vantara@db:5432/vantara
+  LOG_LEVEL: INFO
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vantara
+      POSTGRES_PASSWORD: vantara
+      POSTGRES_DB: vantara
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vantara"]
+      interval: 5s
+      retries: 10
+
+  pipeline:
+    build: .
+    command: python -m src.pipeline
+    environment: *env
+    volumes: [./data:/app/data, ./models_artifacts:/app/models_artifacts, ./docs:/app/docs]
+    depends_on:
+      db: {condition: service_healthy}
+
+  api:
+    build: .
+    environment: *env
+    ports: ["8000:8000"]
+    volumes: [./data:/app/data, ./models_artifacts:/app/models_artifacts]
+    depends_on:
+      pipeline: {condition: service_completed_successfully}
+
+  dashboard:
+    build: .
+    command: streamlit run frontend/dashboard.py --server.port 8501 --server.address 0.0.0.0
+    environment: *env
+    ports: ["8501:8501"]
+    volumes: [./data:/app/data, ./models_artifacts:/app/models_artifacts]
+    depends_on:
+      pipeline: {condition: service_completed_successfully}
+
+volumes:
+  pgdata:

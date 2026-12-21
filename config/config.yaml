@@ -1,0 +1,77 @@
+# Central configuration. Nothing in the code base hard-codes paths, thresholds or hyper-parameters.
+project:
+  seed: 42
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  artifacts: models_artifacts
+  figures: docs/figures
+  docs: docs
+
+data:
+  source: auto                  # auto = local file -> UCI download -> synthetic fallback | real | synthetic
+  raw_filename: online_retail_II.xlsx
+  uci_url: https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip
+  synthetic:
+    n_customers: 2500
+    seed: 7
+
+cleaning:
+  max_abs_quantity: 10000       # |quantity| above this is treated as a data-entry error and dropped
+  max_price: 5000               # unit prices above this are manual/adjustment rows and dropped
+  iqr_multiplier: 3.0           # IQR fence used to FLAG (not drop) bulk / outlier lines
+
+validation:
+  max_null_customer_id: 0.40
+  min_date: "2009-12-01"
+  max_date: "2011-12-31"
+  min_rows: 1000
+
+features:
+  cutoff_date: "2011-06-09"     # features use data strictly BEFORE this date
+  churn_window_days: 90         # churn = no purchase in the 90 days after the cutoff
+  clv_horizon_days: 180         # CLV target = net spend in the 180 days after the cutoff
+  top_countries: 4
+  sequence_length: 12
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+training:
+  cv_folds: 5
+  search_iter: 10               # randomized-search iterations per model
+  min_recall: 0.70              # decision threshold is chosen on validation to reach this recall
+  use_smote: false              # class weights are used by default; SMOTE is applied to train folds only
+  early_stopping_rounds: 30
+
+deep:
+  epochs: 80
+  batch_size: 64
+  patience: 10
+  ann_units: [64, 32]
+  dropout: 0.3
+  l2: 0.0001
+  lstm_units: 32
+  autoencoder_units: [6, 3]
+  anomaly_percentile: 99
+
+segmentation:
+  k_min: 2
+  k_max: 8
+  k_override: null              # set an integer to force k
+
+db:
+  url_env: DATABASE_URL
+  default_url: sqlite:///data/vantara.db
+  persist_transactions: false
+
+risk_bands:
+  high: 0.66
+  medium: 0.33
+
+logging:
+  level: INFO
